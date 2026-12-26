@@ -12,7 +12,7 @@ trained from scratch (PRISM). It is served by a FastAPI backend (REST + WebSocke
 > `Computer` → **ಕಂಪ್ಯೂಟರ್**, not a Kannada word meaning “computer”.
 
 > **Note:** NEXUS V1 currently supports direct access for local academic demonstration. Authentication and Google OAuth are deferred for a future version.
-> (The login code is kept behind the `VITE_AUTH_ENABLED` flag. See [`DEMO_AUTH_CHANGES.md`](DEMO_AUTH_CHANGES.md).)
+> (The login page was removed from the frontend; the backend `/api/v1/auth/*` endpoints remain. See [`DEMO_AUTH_CHANGES.md`](DEMO_AUTH_CHANGES.md).)
 
 ---
 
@@ -40,6 +40,7 @@ leave URLs, numbers, punctuation and spacing untouched, and report how confident
 - Indian-romanization reader for names (Bhuvanesh → ಭುವನೇಶ್) and acronym reading (DNA → ಡಿಎನ್ಎ).
 - Confidence tiers (high / medium / low) with ranked alternatives.
 - REST (single and batch) and WebSocket streaming APIs; liveness/readiness probes; JSON and Prometheus metrics (no user text is logged).
+- PDF transliteration: upload a PDF; text is extracted page by page (pypdf, with PyMuPDF as fallback) and each line is transliterated through the same service (`POST /api/v1/transliterate/pdf`, 20 MB limit).
 - Bounded concurrency (fast `503 busy` on overload), request timeouts, sanitized error responses.
 - Response cache keyed by a pipeline fingerprint (model, tokenizer, weights, lexicon).
 - User feedback goes to a quarantine buffer and a 3-gate validation before any lexicon update.
@@ -224,6 +225,7 @@ The app opens directly, with no login. The chat box accepts Latin-script text on
 |---|---|---|
 | POST | `/api/v1/transliterate` | Transliterate one text |
 | POST | `/api/v1/transliterate/batch` | Several texts in one request |
+| POST | `/api/v1/transliterate/pdf` | Upload a PDF (multipart form field `file`); returns per-page and full transliterated text |
 | WS | `/ws/transliterate`, `/api/v1/transliterate/ws` | Streaming transliteration while typing |
 | GET | `/api/v1/health`, `/api/v1/health/ready` | Liveness / readiness |
 | GET | `/api/v1/engines` | Engine status and fusion weights |

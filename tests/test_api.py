@@ -1,5 +1,6 @@
 """API-level regression tests for both legacy src.api and modular app.main APIs."""
 
+import importlib.util
 import unittest
 
 from fastapi.testclient import TestClient
@@ -113,6 +114,25 @@ class TestAPIEndpoints(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertEqual(len(data), 2)
+
+    @unittest.skipUnless(importlib.util.find_spec("pymupdf") and importlib.util.find_spec("pypdf"),
+                         "pymupdf and pypdf are needed (requirements-dev.txt)")
+    def test_transliterate_pdf_endpoint(self):
+        import pymupdf
+        doc = pymupdf.open()
+        page = doc.new_page()
+        page.insert_text((72, 72), "Good morning")
+        pdf_bytes = doc.tobytes()
+
+        response = self.client.post(
+            "/api/v1/transliterate/pdf",
+            files={"file": ("sample.pdf", pdf_bytes, "application/pdf")},
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["filename"], "sample.pdf")
+        self.assertEqual(data["total_pages"], 1)
+        self.assertEqual(data["full_transliterated_text"], "ಗುಡ್ ಮಾರ್ನಿಂಗ್")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 # NEXUS V1: Demo Access Changes (authentication disabled in the frontend)
 
+> **Update (merge of 26 Dec 2026):** the upstream commit `89c8a7b` (Bhuvan-esh, 10 Dec 2026) removed the login gate completely and deleted `frontend/src/pages/Auth.jsx`. When the two branches were merged, the upstream `App.jsx` and `SettingsModal.jsx` were kept, so the `VITE_AUTH_ENABLED` flag described below **no longer restores the login page**. To restore authentication, recover `Auth.jsx` and the earlier `App.jsx` from Git history (commit `e63d71b`). The backend authentication endpoints are unchanged. The rest of this document describes the earlier flag-based change.
+
 Date: 2026-12-26. Goal: the examiner opens the frontend URL and starts using NEXUS immediately, with no login.
 Reason: Google OAuth does not work with the current account, and login is not needed for a local academic demonstration.
 

@@ -33,3 +33,7 @@ numpy>=1.24
 # Cache (optional at runtime: NEXUS falls back to the in-process LRU) and auth endpoints
 redis[hiredis]>=5.0.3
 bcrypt>=4.1.2,<5.0.0
+
+# PDF transliteration endpoint (POST /api/v1/transliterate/pdf): multipart uploads and PDF text extraction
+python-multipart>=0.0.9
+pypdf>=4.0
